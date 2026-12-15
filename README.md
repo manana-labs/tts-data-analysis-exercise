@@ -6,7 +6,7 @@ We are fine-tuning a Text-to-Speech (TTS) model for Indic languages. When we wat
 
 Our hypothesis is that these come from outliers or erroneous samples in the training dataset, so we want to spend some time finding them.
 
-In this exercise, we want to build the muscle for using relevant tools of statistics in analysing audio data quality better.
+In this exercise, we want you to build the muscle for using relevant tools of statistics in analysing audio data quality better.
 
 ## Content clipping
 
@@ -23,13 +23,12 @@ Do one pass over the data in batches, and log the gradient norm for each batch. 
 You are free to try any technique you think is relevant:
 
 - **Clustering** by speaker, by source recording (whether two samples were cut from the same original audio or different ones during dataset creation), by speaking rate, and so on.
-- **Audio signal processing**, if you are comfortable dissecting the samples from that angle: SNR, loudness/intensity, pitch/frequency, mel spectrogram and mel features.
+- **Audio signal processing**, if you are comfortable dissecting the samples from that angle: SNR, loudness/intensity, pitch/frequency, pauses and voice activity, mel spectrogram and mel features.
+- **Time-series analysis on the audio samples.**
 
 Feel free to build a simple user interface for listening to the samples behind the gradient spikes.
 
-### Speaking rate (words/second)
-
-Different samples belong to different speakers, and each speaker can have their own speaking rate. The same speaker can also speak at different rates.
+> **Note on speaking rate (words/second):** different samples belong to different speakers, and each speaker can have their own speaking rate. The same speaker can also speak at different rates.
 
 ## What could the outliers be?
 
@@ -59,18 +58,20 @@ Our training batch size is **3200 frames**. Instead of batching a fixed number o
 This is a small subset of our Punjabi dataset: **12 speakers, about 5 minutes each** (343 clips, 1 hour in total).
 
 ```bash
-wget <DATA_URL>          # pa_1h.tar.gz
-mkdir -p data && tar -xzf pa_1h.tar.gz -C data/    # -> data/pa_1h/{metadata.csv, wavs/}
+wget https://voice-assets.politech.beauty/tts-data-analysis-exercise/pa_1h.tar.gz
+mkdir -p data && tar -xzf pa_1h.tar.gz -C data/    # -> data/pa_1h/{SUBSET.md, metadata.csv, wavs/}
 ```
 
 `metadata.csv` is pipe-separated, with columns `filename|speaker|source_number|source_name|duration_s|transcript`. `source_number` identifies the original recording a clip was cut from.
+
+See `data/pa_1h/SUBSET.md` for more about the subset, including clips, minutes and source recordings per speaker.
 
 ## Setup
 
 ### Base checkpoint
 
 ```bash
-mkdir -p ckpt && wget -O ckpt/pretrained_model.safetensors <CKPT_URL>
+mkdir -p ckpt && wget -O ckpt/pretrained_model.safetensors https://voice-assets.politech.beauty/tts-data-analysis-exercise/pretrained_model.safetensors
 ```
 
 ### Environment
@@ -96,25 +97,17 @@ By default, batches are packed by audio frames exactly as in training (`--batch_
 
 **Optional: batching by audio samples.** `--batch_size N` puts a fixed number of clips in each batch instead. `--batch_size 1` gives one grad norm per clip, which makes it easy to point at a single bad clip.
 
-Other options: `--n_draws` repeats each batch with fresh random noise and reports the mean and std, because the loss is random. `--per_layer` logs the grad norm per layer. Run `python run.py -h` for the full list.
+`--n_draws` repeats each batch with fresh random noise and reports the mean and std, because the loss is random even for the same samples. This is worth exploring further.
+
+Run `python run.py -h` for the full list of arguments.
 
 ### How batches map to grad norms
 
 Each row of `grad_norms.csv` is one batch, the equivalent of one optimizer step. The `filenames` column lists the clips in that batch (`;`-separated), and `clip_losses` gives each clip's own loss. So when you find a spike, you can trace it back to the clips that caused it.
 
-An example output, `grad_norms.csv` from a full pass with the default command, is available if you want to start on the analysis before (or instead of) running the pass yourself:
+An example output from a full pass with the default command is included in this repo as [`grad_norms.csv`](grad_norms.csv), if you want to start on the analysis before (or instead of) running the pass yourself.
 
-```bash
-wget <GRAD_NORMS_URL>    # grad_norms.csv
-```
-
-If you want the model in your own code:
-
-```python
-import f5_model
-model = f5_model.load_model("ckpt/pretrained_model.safetensors")
-```
 
 ## Compute specs
 
-A pass over the 1-hour subset takes **about 20 minutes on a 16-thread CPU**. Expect roughly 45–90 minutes on a 4–8 core laptop, with peak memory of about 9 GB. Try `--max_clips 20` first for a quick check.
+A pass over the 1-hour subset takes **about 17 minutes on a 16-thread CPU**. Expect roughly 45–90 minutes on a 4–8 core laptop. Peak memory is about 11.5 GB with the default frame batches, or about 9 GB with `--batch_size 1`, so 16 GB of RAM is comfortable. Try `--max_clips 20` first for a quick check.
