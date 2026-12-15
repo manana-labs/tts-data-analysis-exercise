@@ -1,0 +1,6 @@
+data/
+ckpt/
+outputs/
+__pycache__/
+.venv/
+*.transcript.txt
