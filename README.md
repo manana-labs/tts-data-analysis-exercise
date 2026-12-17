@@ -14,7 +14,7 @@ Your task: Build an automated system to identify outliers in TTS datasets. Consi
 
 ## Dataset
 
-You are provided a toy Punjabi subset containing **2 hours of speech from 12 speakers**, about 10 minutes each (629 clips).
+You are provided a toy Punjabi dataset containing **2 hours of speech from 12 speakers**, about 10 minutes each (629 clips).
 
 Each sample is a short audio clip (3–30 s, 24 kHz WAV) paired with its text transcript. The transcripts were produced by an ASR model, not by human annotators, so they can contain mistakes.
 
