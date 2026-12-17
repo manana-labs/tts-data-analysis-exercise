@@ -56,6 +56,7 @@ This is a state-of-the-art approach for improving the performance and stability 
 Reference: https://arxiv.org/abs/2612.12169
 
 **Details**
+
 Here we detect outliers through the gradients of each batch of audio samples. During training, we pass the data to the model in batches, compute the loss for each batch, and then use that loss to compute the gradient for every model parameter.
 
 These gradients give us useful insight into the outliers in the dataset: an abnormally high gradient spike means the model finds that batch surprising, or different from the rest of the data distribution.
