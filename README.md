@@ -1,34 +1,34 @@
 # TTS Data Analysis Exercise
 
-
-The objective of this exercise is to expose students to a real-world industry problem, so they can apply the theoretical knowledge they usually learn to a problem in a different domain, rather than to a neatly cut-out, polished curricular one. Real scenarios come with many variables and edge cases, which call for careful thought about which techniques to use.
-
 ## Problem statement
 
-We are fine-tuning a Text-to-Speech (TTS) model for Indic languages. Our dataset collection is largely automated, and since the datasets run into hundreds of hours, we also need automated methods for data quality control and curation.
+Our goal is to fine-tune a Text-to-Speech (TTS) model for Indic languages. Data collection is largely automated, and with datasets spanning hundreds of hours, we need automated methods for quality control and curation.
 
-Data curation is easy to overlook, but it matters as much as the architecture of the TTS model.
+Data quality is just as important as model architecture. Background noise, reverb, and music can become part of what the model learns to reproduce.
 
-With audio datasets, if the data contains reverb, noise or background music, the model learns to reproduce these as well.
+Transcript quality presents a subtler challenge. ASR models often miss short interjections (e.g., *haan*, *oh*, *yeah*) during overlapping conversations. When these words are present in the audio but missing from the transcript, the model may learn to generate them incorrectly or at random.
 
-There is also a subtler problem. When we extract audio from conversations and interviews, the STT/ASR models that prepare the ground-truth transcripts can easily miss short words from cross-speaker interruptions (e.g. *haan*, *oh*, *yeah*). When these words are missing from the transcript but present in the audio, the model learns to generate such interruptions at random.
+In short, garbage in, garbage out. Understanding the data distribution and identifying outliers is critical.
 
-It is essentially garbage in, garbage out. That is why understanding the data distribution and the outliers in your dataset is so important.
-
-In this task, you are expected to set up an automated system that finds outliers in TTS data, including other possible outliers beyond the ones described above.
+Your task: Build an automated system to identify outliers in TTS datasets. Consider the examples above, but also investigate other potential sources of data quality issues.
 
 ## Dataset
 
-This is a small subset of our Punjabi dataset: **12 speakers, about 5 minutes each** (343 clips, 1 hour in total).
+You are provided a toy Punjabi subset containing **2 hours of speech from 12 speakers**, about 10 minutes each (629 clips).
 
-```bash
-wget https://voice-assets.politech.beauty/tts-data-analysis-exercise/pa_1h.tar.gz
-mkdir -p data && tar -xzf pa_1h.tar.gz -C data/    # -> data/pa_1h/{SUBSET.md, metadata.csv, wavs/}
-```
+Each sample is a short audio clip (3–30 s, 24 kHz WAV) paired with its text transcript. The transcripts were produced by an ASR model, not by human annotators, so they can contain mistakes.
 
-`metadata.csv` is pipe-separated, with columns `filename|speaker|source_number|source_name|duration_s|transcript`. `source_number` identifies the original recording a clip was cut from.
+The data has three levels:
 
-See `data/pa_1h/SUBSET.md` for more about the subset, including clips, minutes and source recordings per speaker.
+- **Speaker:** one person's voice.
+- **Source recording:** a full video the speaker appears in, such as an interview, a speech, a podcast, a lecture or a religious discourse. Each speaker has several sources (2–11 each, 75 in total).
+- **Clip:** a segment cut from one source recording. Each source yields several clips.
+
+Clips from the same source share recording conditions (microphone, room, background, the speaker's delivery that day), while clips from different sources of the same speaker can sound quite different.
+
+Each clip has one row in `metadata.csv` (pipe-separated), with columns `filename|speaker|source_number|source_name|duration_s|transcript`. `source_number` identifies the source recording a clip was cut from. `SUBSET.md` lists clips, minutes and source recordings per speaker.
+
+See [Setup](#setup) to download the data.
 
 ## Techniques for outlier detection
 
@@ -65,30 +65,14 @@ The **grad norm** ([L2 norm](https://en.wikipedia.org/wiki/Norm_(mathematics)#Eu
 
 Log the grad norm together with the batch of audio samples it belongs to. Then listen to the samples behind the gradient spikes, note any pattern they share, and verify whether they really are outliers.
 
-### Setup
-
-#### Base checkpoint
-
-```bash
-mkdir -p ckpt && wget -O ckpt/pretrained_model.safetensors https://voice-assets.politech.beauty/tts-data-analysis-exercise/pretrained_model.safetensors
-```
-
-#### Environment
-
-Python 3.10 or newer. A CPU is enough.
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # on a GPU machine, install torch the usual way
-pip install -r requirements.txt
-```
+See [Setup](#setup) for the base checkpoint and environment.
 
 ### Script
 
 `run.py` is a simplified version of our training script. It does a single pass over the data (forward and backward, without updating the weights) and logs the loss and grad norm for each batch.
 
 ```bash
-python run.py --data_dir data/pa_1h --ckpt ckpt/pretrained_model.safetensors
+python run.py --data_dir data/pa_2h --ckpt ckpt/pretrained_model.safetensors
 # -> outputs/grad_norms.csv
 ```
 
@@ -114,4 +98,31 @@ An example output from a full pass with the default command is included in this 
 
 ### Compute specs
 
-A pass over the 1-hour subset takes **about 17 minutes on a 16-thread CPU**. Expect roughly 45–90 minutes on a 4–8 core laptop. Peak memory is about 11.5 GB with the default frame batches, or about 9 GB with `--batch_size 1`, so 16 GB of RAM is comfortable. Try `--max_clips 20` first for a quick check.
+A pass over the 2-hour subset takes **about 35 minutes on a 16-thread CPU**. Expect roughly 1.3 hours on a 8 core laptop. Peak memory is about 11.5 GB with the default frame batches, or about 9 GB with `--batch_size 1`, so 16 GB of RAM is comfortable. Try `--max_clips 20` first for a quick check.
+
+## Setup
+
+### Dataset
+
+```bash
+wget https://voice-assets-tts.s3.us-west-1.amazonaws.com/public/tts-data-analysis-exercise/pa_2h.tar.gz
+mkdir -p data && tar -xzf pa_2h.tar.gz -C data/    # -> data/pa_2h/{SUBSET.md, metadata.csv, wavs/}
+```
+
+### Base checkpoint
+
+Needed only for content clipping.
+
+```bash
+mkdir -p ckpt && wget -O ckpt/pretrained_model.safetensors https://voice-assets-tts.s3.us-west-1.amazonaws.com/public/tts-data-analysis-exercise/pretrained_model.safetensors
+```
+
+### Environment
+
+Python 3.10 or newer. A CPU is enough.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # on a GPU machine, install torch the usual way
+pip install -r requirements.txt
+```
