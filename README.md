@@ -51,8 +51,11 @@ There are many techniques for outlier detection. You are free to try the ones be
 
 ## Content clipping (optional)
 
-This approach is optional. Try it if it interests you.
+This is a state-of-the-art approach for improving the performance and stability of LLM post-training workflows. It uses gradient signals to identify problematic training examples and automatically diagnose, rewrite, or filter them, reducing the need for manual data curation. While the approach has been explored in the context of text data, its application to cleaning and curating audio samples remains largely unexplored. There may be an interesting workshop paper in investigating whether these ideas can be adapted to audio data.
 
+Reference: https://arxiv.org/abs/2612.12169
+
+**Details**
 Here we detect outliers through the gradients of each batch of audio samples. During training, we pass the data to the model in batches, compute the loss for each batch, and then use that loss to compute the gradient for every model parameter.
 
 These gradients give us useful insight into the outliers in the dataset: an abnormally high gradient spike means the model finds that batch surprising, or different from the rest of the data distribution.
