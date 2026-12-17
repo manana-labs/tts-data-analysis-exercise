@@ -14,6 +14,8 @@ There is also a subtler problem. When we extract audio from conversations and in
 
 It is essentially garbage in, garbage out. That is why understanding the data distribution and the outliers in your dataset is so important.
 
+In this task, you are expected to set up an automated system that finds outliers in TTS data, including other possible outliers beyond the ones described above.
+
 ## Dataset
 
 This is a small subset of our Punjabi dataset: **12 speakers, about 5 minutes each** (343 clips, 1 hour in total).
