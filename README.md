@@ -1,8 +1,9 @@
 # TTS Data Analysis Exercise
 
+
+The objective of this exercise is to expose students to a real-world industry problem, so they can apply the theoretical knowledge they usually learn to a problem in a different domain, rather than to a neatly cut-out, polished curricular one. Real scenarios come with many variables and edge cases, which call for careful thought about which techniques to use.
+
 ## Problem statement
-
-
 
 We are fine-tuning a Text-to-Speech (TTS) model for Indic languages. Our dataset collection is largely automated, and since the datasets run into hundreds of hours, we also need automated methods for data quality control and curation.
 
@@ -43,10 +44,10 @@ There are many techniques for outlier detection. You are free to try the ones be
 
 ## Deliverables
 
-1. A dashboard or visualizer to debug and verify the results of your outlier detection: listen to the flagged samples and confirm whether each one is a genuine outlier, to assess whatever technique of outlier detection you are using is actually producing valid outliers. 
+1. A dashboard or visualizer to debug and verify the results of your outlier detection: listen to the flagged samples and confirm whether each one is a genuine outlier, to assess whether your outlier detection technique is actually producing valid outliers.
 2. Documentation of the techniques you used, why you used them, and your insights.
 
-> **Important:** detecting outliers in audio datasets is tricky because there is no single way to say a sentence. There are many perfectly acceptable ways to say it, at different rates and in different tones, and that adds a natural diversity in the dataset. An unusual but valid sample can look just like an outlier: it may stand out in a cluster, in signal features, or with a high gradient. So, verification is important.
+> **Important:** detecting outliers in audio datasets is tricky because there is no single way to say a sentence. There are many perfectly acceptable ways to say it, at different rates and in different tones, and that adds natural diversity to the dataset. An unusual but valid sample can look just like an outlier: it may stand out in a cluster, in signal features, or with a high gradient. So, verification is important.
 
 ## Content clipping (optional)
 
@@ -61,7 +62,6 @@ The **grad norm** ([L2 norm](https://en.wikipedia.org/wiki/Norm_(mathematics)#Eu
 > **Note:** the grad norm of a batch $B$ is the L2 norm of the gradient of the batch loss $\mathcal{L}_B$ with respect to all model parameters $\theta_1, \dots, \theta_N$, flattened into one vector:
 >
 > $$\lVert g_B \rVert_2 = \sqrt{\sum_{i=1}^{N} \left( \frac{\partial \mathcal{L}_B}{\partial \theta_i} \right)^2}$$
->
 
 Log the grad norm together with the batch of audio samples it belongs to. Then listen to the samples behind the gradient spikes, note any pattern they share, and verify whether they really are outliers.
 
