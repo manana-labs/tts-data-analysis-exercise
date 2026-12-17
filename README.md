@@ -51,7 +51,7 @@ There are many techniques for outlier detection. You are free to try the ones be
 
 ## Content clipping (optional)
 
-This is a state-of-the-art approach for improving the performance and stability of LLM post-training workflows. It uses gradient signals to identify problematic training examples and automatically diagnose, rewrite, or filter them, reducing the need for manual data curation. While the approach has been explored in the context of text data, its application to cleaning and curating audio samples remains largely unexplored. There may be an interesting workshop paper in investigating whether these ideas can be adapted to audio data.
+This is a state-of-the-art approach (as of December 2026) for improving the performance and stability of LLM post-training workflows. It uses gradient signals to identify problematic training examples and automatically diagnose, rewrite, or filter them, reducing the need for manual data curation. While the approach has been explored in the context of text data, its application to cleaning and curating audio samples remains largely unexplored. There may be an interesting workshop paper in investigating whether these ideas can be adapted to audio data.
 
 Reference: https://arxiv.org/abs/2612.12169
 
